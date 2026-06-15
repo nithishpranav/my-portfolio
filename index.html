@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Nithish — Applied ML Scientist</title>
+<meta name="description" content="Applied ML scientist. Credit-risk modelling, research, and projects built from first principles." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Hanken+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+/* ============================================================
+   The only thing you ever need to edit lives in the CONFIG
+   block at the very bottom of the file (GitHub handle, email,
+   links). Everything above it is content + design.
+   ============================================================ */
+
+:root{
+  --ink:#0D1412; --ink-2:#111C19; --ink-3:#16221F;
+  --paper:#E9E6DE; --muted:#8C968F; --faint:#5E6863;
+  --line:rgba(233,230,222,.10); --line-2:rgba(233,230,222,.16);
+  --brass:#C6A15E; --brass-2:#DCBC7E; --petrol:#6CA0A6;
+  --max:1120px;
+  --serif:"Fraunces",Georgia,serif;
+  --sans:"Hanken Grotesk",system-ui,-apple-system,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+*{ box-sizing:border-box; margin:0; padding:0; }
+html{ scroll-behavior:smooth; -webkit-text-size-adjust:100%; }
+body{
+  background:var(--ink); color:var(--paper);
+  font-family:var(--sans); font-size:17px; line-height:1.6;
+  letter-spacing:.005em; -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility; overflow-x:hidden;
+}
+::selection{ background:var(--brass); color:var(--ink); }
+a{ color:inherit; text-decoration:none; }
+img,svg{ display:block; max-width:100%; }
+:focus-visible{ outline:2px solid var(--brass); outline-offset:3px; border-radius:2px; }
+.wrap{ width:100%; max-width:var(--max); margin:0 auto; padding:0 28px; }
+
+/* shared type */
+.eyebrow{ font-family:var(--mono); font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--brass); font-weight:500; }
+.h-sec{ font-family:var(--serif); font-weight:500; font-size:clamp(2rem,4.4vw,3.1rem); line-height:1.06; letter-spacing:-.015em; }
+.lede{ color:var(--muted); font-size:clamp(1rem,1.4vw,1.15rem); max-width:56ch; line-height:1.65; }
+.mono{ font-family:var(--mono); }
+
+/* ====================== NAV ====================== */
+.nav{
+  position:fixed; top:0; left:0; right:0; z-index:60;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:18px 28px; background:rgba(13,20,18,0);
+  border-bottom:1px solid transparent;
+  transition:background .35s ease, border-color .35s ease, padding .35s ease;
+}
+.nav.scrolled{ background:rgba(13,20,18,.85); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); border-bottom:1px solid var(--line); padding:13px 28px; }
+.brand{ display:flex; align-items:baseline; gap:10px; font-family:var(--serif); font-size:21px; font-weight:600; letter-spacing:-.01em; }
+.brand .seal{ font-family:var(--serif); font-size:15px; color:var(--brass); opacity:.85; }
+.nav-links{ display:flex; align-items:center; gap:28px; }
+.nav-links a{ font-family:var(--mono); font-size:12.5px; letter-spacing:.04em; color:var(--muted); transition:color .2s ease; }
+.nav-links a:hover, .nav-links a.on{ color:var(--paper); }
+.nav-links a.on{ position:relative; }
+.nav-links a.on::after{ content:""; position:absolute; left:0; right:0; bottom:-6px; height:1px; background:var(--brass); }
+.nav-links a.cta{ color:var(--ink); background:var(--brass); padding:8px 15px; border-radius:999px; font-weight:500; }
+.nav-links a.cta::after{ display:none; }
+.nav-links a.cta:hover{ background:var(--brass-2); color:var(--ink); }
+.burger{ display:none; background:none; border:0; cursor:pointer; width:30px; height:22px; position:relative; }
+.burger span{ position:absolute; left:0; right:0; height:2px; background:var(--paper); transition:transform .3s ease, opacity .2s ease; }
+.burger span:nth-child(1){ top:2px; } .burger span:nth-child(2){ top:10px; } .burger span:nth-child(3){ top:18px; }
+.menu-open .burger span:nth-child(1){ transform:translateY(8px) rotate(45deg); }
+.menu-open .burger span:nth-child(2){ opacity:0; }
+.menu-open .burger span:nth-child(3){ transform:translateY(-8px) rotate(-45deg); }
+
+/* mobile overlay menu */
+.mobile-menu{
+  position:fixed; inset:0; z-index:55; background:var(--ink);
+  display:flex; flex-direction:column; justify-content:center; gap:8px;
+  padding:0 36px; opacity:0; pointer-events:none; transition:opacity .3s ease;
+}
+.menu-open .mobile-menu{ opacity:1; pointer-events:auto; }
+.mobile-menu a{ font-family:var(--serif); font-size:2.2rem; font-weight:500; color:var(--paper); padding:10px 0; letter-spacing:-.01em; }
+.mobile-menu a.on{ color:var(--brass); }
+.mobile-menu .mm-foot{ margin-top:34px; font-family:var(--mono); font-size:13px; color:var(--muted); display:flex; flex-wrap:wrap; gap:18px; }
+.mobile-menu .mm-foot a{ font-family:var(--mono); font-size:13px; color:var(--brass); }
+
+/* ====================== PAGE SYSTEM ====================== */
+.page{ display:none; }
+.page.active{ display:block; animation:pageIn .55s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes pageIn{ from{ opacity:0; transform:translateY(14px); } to{ opacity:1; transform:none; } }
+
+/* ====================== HERO (home) ====================== */
+.hero{ position:relative; min-height:100svh; display:flex; align-items:center; padding:96px 0 60px; overflow:hidden; }
+.hero-glow{ position:absolute; inset:0; z-index:0; pointer-events:none;
+  background:radial-gradient(60% 50% at 80% 10%, rgba(108,160,166,.10), transparent 70%), radial-gradient(46% 40% at 10% 92%, rgba(198,161,94,.08), transparent 72%); }
+.hero-line{ position:absolute; left:0; right:0; bottom:16%; z-index:0; width:100%; height:240px; pointer-events:none; opacity:.9; }
+.hero-inner{ position:relative; z-index:2; }
+.hero .eyebrow{ margin-bottom:26px; display:block; }
+.hero h1{ font-family:var(--serif); font-weight:500; font-size:clamp(2.6rem,6.2vw,5.1rem); line-height:1.02; letter-spacing:-.025em; max-width:18ch; }
+.hero h1 em{ font-style:italic; color:var(--brass); }
+.hero-sub{ margin-top:30px; max-width:62ch; color:var(--muted); font-size:clamp(1.02rem,1.4vw,1.2rem); line-height:1.66; }
+.hero-sub b{ color:var(--paper); font-weight:600; }
+.hero-actions{ display:flex; gap:16px; margin-top:40px; flex-wrap:wrap; }
+.btn{ display:inline-flex; align-items:center; gap:9px; font-family:var(--mono); font-size:13.5px; letter-spacing:.03em; padding:13px 22px; border-radius:999px; border:1px solid var(--line-2); transition:border-color .2s ease, background .2s ease, color .2s ease; cursor:pointer; }
+.btn .arr{ transition:transform .25s ease; }
+.btn:hover .arr{ transform:translateX(3px); }
+.btn-primary{ background:var(--brass); color:var(--ink); border-color:var(--brass); font-weight:500; }
+.btn-primary:hover{ background:var(--brass-2); border-color:var(--brass-2); }
+.btn-ghost{ color:var(--paper); background:none; }
+.btn-ghost:hover{ border-color:var(--brass); color:var(--brass); }
+
+/* generic section */
+section.block{ padding:104px 0; position:relative; }
+.sec-head{ margin-bottom:54px; max-width:64ch; }
+.sec-head .eyebrow{ display:block; margin-bottom:18px; }
+.sec-head p.lede{ margin-top:18px; }
+
+.divider{ width:100%; }
+.divider svg{ width:100%; height:40px; display:block; overflow:visible; opacity:.5; }
+
+/* ---- about (home) ---- */
+.about{ display:grid; grid-template-columns:1.1fr .9fr; gap:60px; align-items:start; }
+.about-prose p{ color:var(--muted); font-size:1.06rem; line-height:1.72; margin-bottom:20px; max-width:60ch; }
+.about-prose p b{ color:var(--paper); font-weight:600; }
+.about-prose .pull{ font-family:var(--serif); font-style:italic; color:var(--paper); font-size:1.28rem; line-height:1.5; border-left:2px solid var(--brass); padding-left:22px; margin:30px 0; max-width:38ch; }
+.about-prose .pull .dev{ font-style:normal; color:var(--brass); font-size:1.05rem; display:block; margin-top:8px; }
+.facts{ border-top:1px solid var(--line); padding-top:28px; }
+.fact{ display:flex; gap:16px; padding:13px 0; border-bottom:1px solid var(--line); align-items:baseline; }
+.fact .k{ font-family:var(--mono); font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--faint); width:84px; flex:none; padding-top:2px; }
+.fact .v{ color:var(--paper); font-size:15px; line-height:1.5; }
+.fact .v span{ color:var(--muted); }
+
+/* ---- principles (home) ---- */
+.principles{ display:grid; grid-template-columns:repeat(2,1fr); gap:0; border-top:1px solid var(--line); }
+.principle{ padding:34px 36px 34px 0; border-bottom:1px solid var(--line); }
+.principle:nth-child(odd){ border-right:1px solid var(--line); padding-right:40px; }
+.principle:nth-child(even){ padding-left:40px; }
+.principle .n{ font-family:var(--mono); font-size:12px; color:var(--brass); letter-spacing:.06em; }
+.principle h4{ font-family:var(--serif); font-weight:500; font-size:1.32rem; margin:12px 0 9px; letter-spacing:-.01em; }
+.principle p{ color:var(--muted); font-size:15px; line-height:1.6; max-width:42ch; }
+
+/* ---- area cards (home) ---- */
+.areas{ display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+.area{ border:1px solid var(--line); border-radius:14px; padding:28px 26px; background:var(--ink-2); display:flex; flex-direction:column; transition:border-color .25s ease, transform .25s ease, background .25s ease; min-height:230px; }
+.area:hover{ border-color:var(--line-2); transform:translateY(-3px); background:var(--ink-3); }
+.area .ico{ font-family:var(--mono); font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--brass); }
+.area h3{ font-family:var(--serif); font-weight:500; font-size:1.4rem; margin:14px 0 11px; letter-spacing:-.01em; transition:color .2s ease; }
+.area:hover h3{ color:var(--brass); }
+.area p{ color:var(--muted); font-size:14.5px; line-height:1.58; flex:1; }
+.area .go{ font-family:var(--mono); font-size:12.5px; color:var(--muted); margin-top:18px; display:inline-flex; gap:7px; align-items:center; }
+.area:hover .go{ color:var(--brass); }
+.area:hover .go .arr{ transform:translateX(3px); }
+.area .go .arr{ transition:transform .25s ease; }
+
+/* ---- featured research (research page) ---- */
+.feature{ border:1px solid var(--line-2); border-radius:18px; padding:46px; background:linear-gradient(180deg, var(--ink-2), var(--ink)); position:relative; overflow:hidden; }
+.feature::before{ content:""; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg, var(--petrol), var(--brass), transparent); }
+.feature .kicker{ font-family:var(--mono); font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:var(--petrol); }
+.feature h3{ font-family:var(--serif); font-weight:600; font-size:clamp(1.7rem,3vw,2.4rem); letter-spacing:-.015em; line-height:1.1; margin:14px 0 20px; max-width:20ch; }
+.feature p{ color:var(--muted); font-size:1.04rem; line-height:1.7; max-width:66ch; margin-bottom:16px; }
+.feature p b{ color:var(--paper); font-weight:600; }
+.tags{ display:flex; flex-wrap:wrap; gap:8px; margin-top:22px; }
+.tag{ font-family:var(--mono); font-size:11.5px; letter-spacing:.03em; color:var(--petrol); border:1px solid var(--line-2); padding:5px 11px; border-radius:999px; background:rgba(108,160,166,.04); }
+.feature .flink{ margin-top:26px; }
+.flink a{ font-family:var(--mono); font-size:13px; color:var(--brass); display:inline-flex; gap:8px; align-items:center; }
+.flink a .arr{ transition:transform .25s ease; } .flink a:hover .arr{ transform:translate(2px,-2px); }
+
+/* ---- themes list (research) ---- */
+.themes{ margin-top:64px; }
+.theme{ display:grid; grid-template-columns:54px 1fr; gap:24px; padding:26px 0; border-top:1px solid var(--line); align-items:start; }
+.theme:last-child{ border-bottom:1px solid var(--line); }
+.theme .ti{ font-family:var(--mono); font-size:13px; color:var(--brass); padding-top:5px; }
+.theme h4{ font-family:var(--serif); font-weight:500; font-size:1.3rem; letter-spacing:-.01em; }
+.theme p{ color:var(--muted); font-size:15px; line-height:1.6; margin-top:8px; max-width:64ch; }
+.note-line{ margin-top:46px; padding:24px 26px; border:1px dashed var(--line-2); border-radius:14px; color:var(--muted); font-size:15px; line-height:1.6; }
+.note-line b{ color:var(--paper); }
+
+/* ---- projects ---- */
+.proj-list{ display:flex; flex-direction:column; }
+.proj{ display:grid; grid-template-columns:60px 1fr auto; gap:28px; padding:36px 0; border-top:1px solid var(--line); align-items:start; }
+.proj:last-of-type{ border-bottom:1px solid var(--line); }
+.proj .idx{ font-family:var(--mono); font-size:13px; color:var(--brass); padding-top:7px; letter-spacing:.05em; }
+.proj .pk{ font-family:var(--mono); font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:var(--faint); margin-bottom:9px; }
+.proj h3{ font-family:var(--serif); font-weight:500; font-size:clamp(1.4rem,2.3vw,1.85rem); letter-spacing:-.015em; line-height:1.14; transition:color .2s ease; }
+.proj:hover h3{ color:var(--brass); }
+.proj p{ margin-top:13px; color:var(--muted); font-size:15.5px; line-height:1.6; max-width:64ch; }
+.proj .plink{ padding-top:7px; }
+.plink a{ font-family:var(--mono); font-size:12.5px; color:var(--muted); display:inline-flex; gap:7px; align-items:center; white-space:nowrap; transition:color .2s ease; }
+.plink a:hover{ color:var(--brass); }
+.plink .muted{ color:var(--faint); }
+.plink a .arr{ transition:transform .25s ease; } .plink a:hover .arr{ transform:translate(2px,-2px); }
+
+/* ---- github ---- */
+.gh{ margin-top:96px; }
+.gh-top{ display:flex; align-items:flex-end; justify-content:space-between; gap:24px; flex-wrap:wrap; margin-bottom:40px; }
+.gh-stats{ display:flex; gap:30px; }
+.gh-stat .n{ font-family:var(--serif); font-weight:600; font-size:1.7rem; color:var(--paper); line-height:1; }
+.gh-stat .l{ font-family:var(--mono); font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--faint); margin-top:7px; }
+.repo-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:18px; }
+.repo{ border:1px solid var(--line); border-radius:14px; padding:24px; background:var(--ink-2); display:flex; flex-direction:column; min-height:156px; transition:border-color .25s ease, transform .25s ease, background .25s ease; }
+.repo:hover{ border-color:var(--line-2); transform:translateY(-3px); background:var(--ink-3); }
+.repo .rname{ font-family:var(--mono); font-size:15px; color:var(--paper); font-weight:500; display:flex; align-items:center; gap:9px; word-break:break-word; }
+.repo .rname svg{ flex:none; opacity:.55; } .repo:hover .rname{ color:var(--brass); }
+.repo .rdesc{ margin-top:13px; color:var(--muted); font-size:14.5px; line-height:1.55; flex:1; }
+.repo .rmeta{ display:flex; align-items:center; gap:18px; margin-top:18px; font-family:var(--mono); font-size:12px; color:var(--faint); }
+.repo .rmeta .it{ display:flex; align-items:center; gap:6px; }
+.dot{ width:10px; height:10px; border-radius:50%; background:var(--faint); flex:none; }
+.gh-empty{ grid-column:1/-1; border:1px dashed var(--line-2); border-radius:14px; padding:38px 30px; text-align:center; color:var(--muted); font-size:15px; line-height:1.6; }
+.gh-empty code{ font-family:var(--mono); color:var(--brass); font-size:13px; background:rgba(198,161,94,.08); padding:2px 7px; border-radius:5px; }
+.gh-skel{ background:linear-gradient(90deg,var(--ink-2),var(--ink-3),var(--ink-2)); background-size:200% 100%; animation:shimmer 1.4s infinite; border-color:transparent; }
+.gh-skel *{ visibility:hidden; }
+@keyframes shimmer{ 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+
+/* ====================== FOOTER / CONTACT ====================== */
+.site-footer{ border-top:1px solid var(--line); padding:100px 0 34px; position:relative; }
+.site-footer h2{ font-family:var(--serif); font-weight:500; letter-spacing:-.02em; line-height:1.04; font-size:clamp(2.4rem,5.4vw,4rem); max-width:18ch; }
+.site-footer h2 em{ font-style:italic; color:var(--brass); }
+.site-footer .lede{ margin-top:24px; max-width:52ch; }
+.contact-actions{ display:flex; gap:14px; margin-top:38px; flex-wrap:wrap; }
+.foot-bar{ border-top:1px solid var(--line); margin-top:76px; padding-top:28px; display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap; }
+.foot-bar .seal{ font-family:var(--serif); font-size:20px; color:var(--brass); }
+.foot-bar .fnote{ font-family:var(--mono); font-size:12px; color:var(--faint); letter-spacing:.03em; }
+
+/* stress-line draw (hero) */
+.draw{ stroke-dasharray:2600; stroke-dashoffset:2600; animation:draw 2.6s cubic-bezier(.4,0,.1,1) .25s forwards; }
+@keyframes draw{ to{ stroke-dashoffset:0; } }
+.mk{ opacity:0; animation:pop .5s ease forwards; } .mk.m1{ animation-delay:1.6s; } .mk.m2{ animation-delay:2.05s; }
+@keyframes pop{ from{opacity:0} to{opacity:1} }
+.pulse{ animation:pulse 2.6s ease-in-out infinite 2.4s; } @keyframes pulse{ 0%,100%{opacity:.35} 50%{opacity:.9} }
+
+/* ===== featured-paper callout (home) ===== */
+.paper-callout{ display:flex; align-items:center; justify-content:space-between; gap:30px; border:1px solid var(--line-2); border-radius:16px; padding:30px 34px; background:linear-gradient(100deg, rgba(108,160,166,.07), rgba(198,161,94,.05)); transition:border-color .25s ease, transform .25s ease; }
+.paper-callout:hover{ border-color:var(--brass); transform:translateY(-2px); }
+.paper-callout h3{ font-family:var(--serif); font-weight:500; font-size:1.5rem; letter-spacing:-.01em; margin:10px 0 8px; }
+.paper-callout p{ color:var(--muted); font-size:15px; line-height:1.55; max-width:64ch; }
+.paper-callout .go{ font-family:var(--mono); font-size:13px; color:var(--brass); white-space:nowrap; display:inline-flex; gap:8px; align-items:center; }
+.paper-callout .go .arr{ transition:transform .25s ease; }
+.paper-callout:hover .go .arr{ transform:translateX(3px); }
+
+/* ===== PRAGMA paper page ===== */
+.paper-hero{ padding:150px 0 0; }
+.paper-hero .eyebrow{ display:block; margin-bottom:20px; }
+.paper-title{ font-family:var(--serif); font-weight:600; font-size:clamp(2.1rem,4.6vw,3.5rem); line-height:1.05; letter-spacing:-.02em; max-width:22ch; }
+.paper-sub{ margin-top:20px; color:var(--muted); font-size:clamp(1.05rem,1.5vw,1.25rem); line-height:1.6; max-width:62ch; }
+.paper-meta{ margin-top:22px; font-family:var(--mono); font-size:13px; color:var(--faint); letter-spacing:.04em; display:flex; gap:16px; flex-wrap:wrap; align-items:center; }
+.paper-meta .badge{ color:var(--petrol); border:1px solid var(--line-2); padding:4px 11px; border-radius:999px; }
+.paper-actions{ display:flex; gap:14px; margin-top:30px; flex-wrap:wrap; }
+.paper-block{ margin-top:62px; }
+.paper-block > .eyebrow{ display:block; margin-bottom:18px; }
+.abstract{ border-left:2px solid var(--brass); padding:4px 0 4px 26px; }
+.abstract p{ font-family:var(--serif); font-size:1.18rem; line-height:1.66; color:var(--paper); max-width:70ch; }
+.prose p{ color:var(--muted); font-size:1.04rem; line-height:1.72; max-width:70ch; margin-bottom:18px; }
+.prose p b{ color:var(--paper); font-weight:600; }
+.contribs{ list-style:none; counter-reset:c; display:grid; gap:14px; margin-top:4px; }
+.contribs li{ counter-increment:c; position:relative; padding:18px 22px 18px 64px; border:1px solid var(--line); border-radius:12px; background:var(--ink-2); color:var(--paper); font-size:15.5px; line-height:1.56; }
+.contribs li::before{ content:counter(c,decimal-leading-zero); position:absolute; left:24px; top:18px; font-family:var(--mono); font-size:13px; color:var(--brass); }
+.diagram{ margin:26px 0 10px; border:1px solid var(--line); border-radius:16px; background:var(--ink-2); padding:26px; overflow-x:auto; }
+.diagram svg{ min-width:600px; width:100%; height:auto; display:block; }
+.fig-cap{ font-family:var(--mono); font-size:12.5px; color:var(--faint); margin-top:16px; line-height:1.55; max-width:74ch; }
+.fig-cap b{ color:var(--petrol); }
+.pipeline{ margin-top:4px; border-top:1px solid var(--line); }
+.step{ display:grid; grid-template-columns:84px 1fr; gap:22px; padding:22px 0; border-bottom:1px solid var(--line); align-items:start; }
+.step .sn{ font-family:var(--mono); font-size:12px; color:var(--brass); letter-spacing:.1em; padding-top:4px; }
+.step h4{ font-family:var(--serif); font-weight:500; font-size:1.2rem; letter-spacing:-.005em; }
+.step p{ color:var(--muted); font-size:15px; line-height:1.58; margin-top:6px; max-width:66ch; }
+.step code{ font-family:var(--mono); font-size:12.5px; color:var(--petrol); }
+.cite{ margin-top:18px; border:1px solid var(--line-2); border-radius:12px; overflow:hidden; }
+.cite-head{ display:flex; align-items:center; justify-content:space-between; padding:11px 16px; background:var(--ink-3); border-bottom:1px solid var(--line); }
+.cite-head span{ font-family:var(--mono); font-size:12px; color:var(--muted); letter-spacing:.06em; }
+.cite-copy{ font-family:var(--mono); font-size:12px; color:var(--brass); background:none; border:1px solid var(--line-2); padding:5px 13px; border-radius:999px; cursor:pointer; transition:background .2s ease,color .2s ease; }
+.cite-copy:hover{ background:var(--brass); color:var(--ink); }
+.cite pre{ margin:0; padding:18px; font-family:var(--mono); font-size:12.5px; line-height:1.7; color:var(--paper); overflow-x:auto; }
+.back-link{ margin-top:48px; }
+.back-link a{ font-family:var(--mono); font-size:13px; color:var(--muted); display:inline-flex; gap:8px; align-items:center; cursor:pointer; }
+.back-link a:hover{ color:var(--brass); }
+@media (max-width:860px){
+  .paper-callout{ flex-direction:column; align-items:flex-start; gap:16px; padding:24px; }
+  .paper-hero{ padding:108px 0 0; }
+  .diagram{ padding:14px; }
+  .step{ grid-template-columns:1fr; gap:6px; }
+  .contribs li{ padding:16px 18px 16px 54px; }
+  .contribs li::before{ left:20px; top:16px; }
+}
+
+/* ====================== RESPONSIVE ====================== */
+@media (max-width:860px){
+  body{ font-size:16px; }
+  .wrap{ padding:0 22px; }
+  .nav{ padding:15px 22px; } .nav.scrolled{ padding:11px 22px; }
+  .nav-links{ display:none; }
+  .burger{ display:block; }
+  section.block{ padding:74px 0; }
+  .about{ grid-template-columns:1fr; gap:44px; }
+  .principles{ grid-template-columns:1fr; }
+  .principle, .principle:nth-child(odd), .principle:nth-child(even){ padding:28px 0; border-right:0; }
+  .areas{ grid-template-columns:1fr; }
+  .area{ min-height:0; }
+  .feature{ padding:32px 26px; }
+  .proj{ grid-template-columns:1fr; gap:6px; padding:30px 0; }
+  .proj .idx{ padding-top:0; } .proj .plink{ padding-top:12px; }
+  .repo-grid{ grid-template-columns:1fr; }
+  .theme{ grid-template-columns:1fr; gap:6px; }
+  .hero-line{ height:150px; bottom:20%; }
+  .site-footer{ padding:72px 0 28px; }
+}
+@media (prefers-reduced-motion:reduce){
+  html{ scroll-behavior:auto; }
+  .page.active{ animation:none; }
+  .draw{ animation:none; stroke-dashoffset:0; }
+  .mk{ opacity:1; animation:none; } .pulse{ animation:none; opacity:.7; }
+  .btn .arr, .area .go .arr, .plink a .arr, .flink a .arr{ transition:none; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav" id="nav">
+  <a href="#home" class="brand" data-nav="home">Nithish <span class="seal">साधना</span></a>
+  <div class="nav-links">
+    <a href="#home" data-nav="home">Home</a>
+    <a href="#research" data-nav="research">Research</a>
+    <a href="#projects" data-nav="projects">Projects</a>
+    <a class="cta" id="contact-btn" href="#">Get in touch</a>
+  </div>
+  <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobile-menu">
+  <a href="#home" data-nav="home">Home</a>
+  <a href="#research" data-nav="research">Research</a>
+  <a href="#projects" data-nav="projects">Projects</a>
+  <a href="#" id="contact-btn-m">Contact</a>
+  <div class="mm-foot">
+    <a data-link="ghProfile" href="#">GitHub</a>
+    <a data-link="linkedin" href="#">LinkedIn</a>
+    <a data-link="email" href="#">Email</a>
+  </div>
+</div>
+
+<main>
+
+<!-- ================= HOME ================= -->
+<section class="page" data-page="home" id="home">
+  <header class="hero">
+    <div class="hero-glow"></div>
+    <svg class="hero-line" viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true">
+      <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#6CA0A6" stop-opacity="0"/>
+        <stop offset="0.12" stop-color="#6CA0A6" stop-opacity=".85"/>
+        <stop offset="0.62" stop-color="#C6A15E" stop-opacity=".95"/>
+        <stop offset="1" stop-color="#C6A15E" stop-opacity="0"/>
+      </linearGradient></defs>
+      <path class="draw" fill="none" stroke="url(#lg)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"
+        d="M0,118 L55,116 L110,120 L165,114 L220,119 L275,112 L330,118 L385,109 L430,116 L475,132 L505,156 L535,178 L558,184 L582,172 L612,146 L650,116 L692,92 L735,80 L780,88 L840,82 L900,90 L955,85 L1000,88"/>
+      <g class="mk m1"><circle cx="558" cy="184" r="4.5" fill="#C6A15E"/><circle class="pulse" cx="558" cy="184" r="10" fill="none" stroke="#C6A15E" stroke-width="1"/></g>
+      <g class="mk m2"><circle cx="735" cy="80" r="4.5" fill="#6CA0A6"/><circle class="pulse" cx="735" cy="80" r="10" fill="none" stroke="#6CA0A6" stroke-width="1"/></g>
+    </svg>
+    <div class="wrap hero-inner">
+      <span class="eyebrow">Applied ML Scientist · Bengaluru</span>
+      <h1>Machine learning for problems where being wrong is <em>expensive.</em></h1>
+      <p class="hero-sub">I'm Nithish. By day I build credit-risk models at <b>Citi</b>; the rest of the time I do applied ML research and build things from first principles. I care about models that are rigorous enough to defend, interesting enough to publish, and useful enough to ship.</p>
+      <div class="hero-actions">
+        <a href="#research" class="btn btn-primary" data-nav="research">Read the research <span class="arr">→</span></a>
+        <a href="#projects" class="btn btn-ghost" data-nav="projects">See projects <span class="arr">→</span></a>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap"><div class="divider" aria-hidden="true">
+    <svg viewBox="0 0 1000 40" preserveAspectRatio="none"><path fill="none" stroke="var(--line-2)" stroke-width="1" d="M0,20 L380,20 L420,8 L460,32 L500,20 L1000,20"/></svg>
+  </div></div>
+
+  <!-- featured paper -->
+  <section class="block" style="padding:60px 0 0">
+    <div class="wrap">
+      <a href="#pragma" data-nav="pragma" class="paper-callout">
+        <div>
+          <div class="eyebrow" style="color:var(--petrol)">Featured paper</div>
+          <h3>PRAGMA — conditioning frozen transformers on the macroeconomy</h3>
+          <p>A practitioner approach to macro-conditional credit risk: FiLM-conditioned frozen encoders, evaluated across CCAR paths, with a Jacobian tier that names the customers driving each loss.</p>
+        </div>
+        <span class="go">Read the paper <span class="arr">→</span></span>
+      </a>
+    </div>
+  </section>
+
+  <!-- about -->
+  <section class="block">
+    <div class="wrap">
+      <div class="sec-head"><span class="eyebrow">About</span><h2 class="h-sec">Rigour first, then everything it builds.</h2></div>
+      <div class="about">
+        <div class="about-prose">
+          <p>I came up through <b>quantitative risk</b> — an MCA from PSG, Coimbatore — and learned the craft on hard problems: US residential mortgage credit risk and climate stress testing. The work that taught me most wasn't a flashy model; it was finding a wrong assumption sitting quietly inside a long stress path and proving what it changed.</p>
+          <p>Day to day I build <b>PD and LGD models at Citi</b> for CCAR and CECL. The rest of my time goes to research and projects: conditioning methods for credit models, interpretability that actually explains, and the occasional tool I build because it should exist.</p>
+          <p class="pull">The discipline behind the discipline.<span class="dev">साधना — daily, deliberate practice.</span></p>
+          <p>I'm now moving deeper into <b>machine-learning roles in finance</b>, and I'm open to opportunities in Singapore and the Gulf. Away from the screen: Advaita Vedanta, a good cup of South Indian filter coffee, and treating consistency as the whole game.</p>
+        </div>
+        <div class="facts">
+          <div class="fact"><div class="k">Role</div><div class="v">Data Scientist, <span>Citi — US mortgage credit risk</span></div></div>
+          <div class="fact"><div class="k">Focus</div><div class="v">Applied ML <span>· credit risk · stress testing · interpretability</span></div></div>
+          <div class="fact"><div class="k">Stack</div><div class="v">Python <span>·</span> SAS <span>·</span> SQL <span>·</span> PyTorch</div></div>
+          <div class="fact"><div class="k">Based</div><div class="v">Bengaluru <span>· open to Singapore &amp; the Gulf</span></div></div>
+          <div class="fact"><div class="k">Edu</div><div class="v">MCA <span>— PSG College, Coimbatore</span></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- how I work -->
+  <section class="block" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head"><span class="eyebrow">How I work</span><h2 class="h-sec">Four things I don't compromise on.</h2></div>
+      <div class="principles">
+        <div class="principle"><div class="n">01</div><h4>Derive before you trust</h4><p>I don't lean on a method I can't rebuild from its assumptions. Intuition is earned by doing the maths, not by reading about it.</p></div>
+        <div class="principle"><div class="n">02</div><h4>Interpretability isn't a feature</h4><p>If I can't explain why a model said what it said, it isn't finished. Explanations have to survive a model-risk review, not just decorate a dashboard.</p></div>
+        <div class="principle"><div class="n">03</div><h4>Build it, don't spec it</h4><p>I understand a system by making it exist. Most of what I know, I learned by shipping the thing rather than describing one.</p></div>
+        <div class="principle"><div class="n">04</div><h4>Consistency is the whole game</h4><p>Small, daily, deliberate. The compounding kind of progress beats the heroic kind, in modelling and in everything else.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- what I work on -->
+  <section class="block" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head"><span class="eyebrow">What I work on</span><h2 class="h-sec">Three places my time goes.</h2></div>
+      <div class="areas">
+        <a class="area" href="#research" data-nav="research">
+          <div class="ico">Research</div>
+          <h3>Methods with an edge</h3>
+          <p>Macro-conditional credit modelling, conditioning methods for stress scenarios, and interpretability that holds up. The PRAGMA work lives here.</p>
+          <span class="go">Explore <span class="arr">→</span></span>
+        </a>
+        <a class="area" href="#projects" data-nav="projects">
+          <div class="ico">Applied</div>
+          <h3>Credit risk, for real</h3>
+          <p>PD/LGD modelling for CCAR and CECL on US mortgages at Citi — survival analysis, imputation, and explanations a regulator will accept.</p>
+          <span class="go">See the work <span class="arr">→</span></span>
+        </a>
+        <a class="area" href="#projects" data-nav="projects">
+          <div class="ico">Built</div>
+          <h3>Things I make</h3>
+          <p>From a transformer credit scaffold to an offline-first practice tracker — systems I build because I want them to exist.</p>
+          <span class="go">Browse <span class="arr">→</span></span>
+        </a>
+      </div>
+    </div>
+  </section>
+</section>
+
+<!-- ================= RESEARCH ================= -->
+<section class="page" data-page="research" id="research">
+  <section class="block" style="padding-top:150px">
+    <div class="wrap">
+      <div class="sec-head"><span class="eyebrow">Research</span><h2 class="h-sec">Methods that survive contact with the real world.</h2>
+        <p class="lede">I'm a practitioner first. My research starts from problems I've actually hit in credit risk — then asks whether modern ML can do better than the overlay-and-hope status quo, without giving up interpretability.</p>
+      </div>
+
+      <div class="feature">
+        <div class="kicker">Working paper · evidence build in progress</div>
+        <h3>PRAGMA — conditioning frozen transformers on the macroeconomy</h3>
+        <p>Most credit stress-testing bolts a macro overlay onto a static model. PRAGMA takes a different route: pretrain a transformer on customer event histories, <b>freeze it</b>, then use <b>FiLM layers</b> to condition those frozen embeddings on a macroeconomic scenario. One model, stress-tested across CCAR paths.</p>
+        <p>The part I care most about is the <b>Jacobian attribution tier</b>: instead of treating "which customers drive this loss path" as a black box, it makes that question answerable. I'm building the evidence end to end — a Freddie Mac loan-performance parser, a FRED macro pipeline, masked-event pretraining, FiLM fine-tuning, a satellite-model baseline to beat, stress evaluation, and the attribution layer.</p>
+        <div class="tags"><span class="tag">Transformers</span><span class="tag">FiLM conditioning</span><span class="tag">CCAR stress testing</span><span class="tag">Jacobian attribution</span><span class="tag">Interpretability</span></div>
+        <div class="flink" style="display:flex;gap:26px;flex-wrap:wrap">
+          <a href="#pragma" data-nav="pragma">View the full paper <span class="arr">→</span></a>
+          <a data-link="pragmaCode" href="#">Code <span class="arr">↗</span></a>
+        </div>
+      </div>
+
+      <div class="themes">
+        <div class="theme"><div class="ti">A</div><div><h4>Macro-conditional credit modelling</h4><p>Getting a single model to behave correctly across economic scenarios, rather than retraining a new one for every stress path.</p></div></div>
+        <div class="theme"><div class="ti">B</div><div><h4>Conditioning over retraining</h4><p>FiLM and related methods as a lightweight way to steer a frozen representation with macro context — cheaper, and easier to reason about.</p></div></div>
+        <div class="theme"><div class="ti">C</div><div><h4>Faithful interpretability</h4><p>SHAP, Jacobian attribution, and the discipline of explanations that are correct under scrutiny — not just plausible-looking.</p></div></div>
+        <div class="theme"><div class="ti">D</div><div><h4>Survival &amp; competing risks</h4><p>Time-to-default and time-to-prepayment as the competing events they actually are, modelled properly rather than flattened.</p></div></div>
+        <div class="theme"><div class="ti">E</div><div><h4>ML from first principles</h4><p>Working methods out from the ground up — the derivations behind the libraries — so the intuition is real and the failure modes are visible.</p></div></div>
+      </div>
+
+      <div class="note-line">I also keep detailed <b>derivation notes</b> as I work methods out by hand — a personal reference I'm steadily building. Not published, but happy to share on request.</div>
+    </div>
+  </section>
+</section>
+
+<!-- ================= PROJECTS ================= -->
+<section class="page" data-page="projects" id="projects">
+  <section class="block" style="padding-top:150px">
+    <div class="wrap">
+      <div class="sec-head"><span class="eyebrow">Projects</span><h2 class="h-sec">Things I build to think with.</h2>
+        <p class="lede">A mix of production work, research prototypes, and personal systems. The common thread: I learn by building the whole thing.</p>
+      </div>
+
+      <div class="proj-list">
+        <article class="proj">
+          <div class="idx">01</div>
+          <div>
+            <div class="pk">Production · Credit risk · Citi</div>
+            <h3>US residential mortgage risk — PD &amp; LGD, end to end</h3>
+            <p>Production credit models for US mortgages under CCAR and CECL: competing-risk survival modelling, MICE imputation for sparse borrower histories, and SHAP-based explanations built to satisfy model-risk review. Worked across the full pipeline in SAS and Python.</p>
+            <div class="tags"><span class="tag">CCAR / CECL</span><span class="tag">Survival analysis</span><span class="tag">MICE</span><span class="tag">SHAP</span><span class="tag">SAS · Python</span></div>
+          </div>
+          <div class="plink"><span class="muted">Internal work</span></div>
+        </article>
+
+        <article class="proj">
+          <div class="idx">02</div>
+          <div>
+            <div class="pk">Research prototype</div>
+            <h3>FiLM credit scaffold</h3>
+            <p>A from-scratch scaffold behind the PRAGMA idea: synthetic customers, a frozen random-projection encoder, FiLM conditioning, and a clean "satellite" baseline. It demonstrates the core finding — FiLM captures customer-conditional macro interactions a satellite model structurally can't.</p>
+            <div class="tags"><span class="tag">PyTorch</span><span class="tag">FiLM</span><span class="tag">Representation learning</span></div>
+          </div>
+          <div class="plink"><a data-link="scaffold" href="#">Code <span class="arr">↗</span></a></div>
+        </article>
+
+        <article class="proj">
+          <div class="idx">03</div>
+          <div>
+            <div class="pk">Personal system · shipped</div>
+            <h3>Sādhanā — a practice, instrumented</h3>
+            <p>An offline-first PWA for tracking daily practice: Firebase sync across devices, Sanskrit-named sections, and a design philosophy where the day is the atomic unit. Built end to end because I wanted the tool, not a spec for one.</p>
+            <div class="tags"><span class="tag">PWA</span><span class="tag">Firebase</span><span class="tag">JavaScript</span><span class="tag">Offline-first</span></div>
+          </div>
+          <div class="plink"><a data-link="sadhana" href="#">Live &amp; code <span class="arr">↗</span></a></div>
+        </article>
+
+        <article class="proj">
+          <div class="idx">04</div>
+          <div>
+            <div class="pk">Interactive · intuition tool</div>
+            <h3>Stress intuition, with sliders</h3>
+            <p>A small interactive widget — macro sliders, customer profiles — built to develop a felt sense for how conditioning changes predicted risk. The kind of toy that turns a paper's claim into something you can poke at.</p>
+            <div class="tags"><span class="tag">Interactive</span><span class="tag">Visualization</span><span class="tag">Pedagogy</span></div>
+          </div>
+          <div class="plink"><a data-link="widget" href="#">Try it <span class="arr">↗</span></a></div>
+        </article>
+
+        <article class="proj">
+          <div class="idx">05</div>
+          <div>
+            <div class="pk">Study · methodology</div>
+            <h3>LendingClub — feature selection done properly</h3>
+            <p>A disciplined feature-selection study starting from all 150+ raw features, built to show selection driven by rigour rather than vibes — leakage checks, stability, and a defensible final set.</p>
+            <div class="tags"><span class="tag">Feature selection</span><span class="tag">scikit-learn</span><span class="tag">Credit scoring</span></div>
+          </div>
+          <div class="plink"><a data-link="lendingclub" href="#">Code <span class="arr">↗</span></a></div>
+        </article>
+      </div>
+
+      <!-- GITHUB (live) -->
+      <div class="gh">
+        <div class="sec-head" style="margin-bottom:30px"><span class="eyebrow">From GitHub</span><h2 class="h-sec">Live from the repos.</h2></div>
+        <div class="gh-top">
+          <div class="gh-stats" id="gh-stats"></div>
+          <a class="btn btn-ghost" data-link="ghProfile" href="#">View profile <span class="arr">→</span></a>
+        </div>
+        <div class="repo-grid" id="repo-grid">
+          <div class="repo gh-skel"><div class="rname">r</div><div class="rdesc">l</div><div class="rmeta">m</div></div>
+          <div class="repo gh-skel"><div class="rname">r</div><div class="rdesc">l</div><div class="rmeta">m</div></div>
+          <div class="repo gh-skel"><div class="rname">r</div><div class="rdesc">l</div><div class="rmeta">m</div></div>
+          <div class="repo gh-skel"><div class="rname">r</div><div class="rdesc">l</div><div class="rmeta">m</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</section>
+<!-- ================= PRAGMA (paper) ================= -->
+<section class="page" data-page="pragma" id="pragma">
+  <section class="block paper-hero">
+    <div class="wrap">
+      <span class="eyebrow">Working paper · Applied research</span>
+      <h1 class="paper-title">PRAGMA: macro-conditional credit risk with FiLM-conditioned frozen transformers</h1>
+      <p class="paper-sub">A single credit model that stays consistent across CCAR scenarios — by freezing a transformer encoder and steering it with the macroeconomy, then reading off which customers drive each loss.</p>
+      <div class="paper-meta"><span>Nithish</span><span>·</span><span>2026</span><span class="badge">Evidence build in progress</span></div>
+      <div class="paper-actions">
+        <a class="btn btn-primary" data-link="pragmaPaper" href="#">Read the paper (PDF) <span class="arr">↗</span></a>
+        <a class="btn btn-ghost" data-link="pragmaCode" href="#">Code <span class="arr">↗</span></a>
+        <a class="btn btn-ghost" id="cite-jump" href="#cite">Cite <span class="arr">↓</span></a>
+      </div>
+
+      <div class="paper-block">
+        <span class="eyebrow">Abstract</span>
+        <div class="abstract"><p>Regulatory credit stress testing usually conditions on the macroeconomy through hand-built overlays applied to otherwise static models, trading away both fidelity and interpretability. PRAGMA proposes a different decomposition: a transformer is pretrained on customer event histories and then frozen, and a set of FiLM layers conditions those fixed representations on a macroeconomic scenario, so one model produces consistent risk estimates across CCAR paths. Because conditioning enters through a differentiable, low-dimensional channel, the model admits a Jacobian-based attribution tier that quantifies which customers drive a given loss path — a question most stress frameworks leave unanswered. This work describes the architecture and a practitioner evidence build on Freddie Mac loan-performance data with FRED macro series, alongside the baselines and diagnostics needed to test whether conditioning recovers customer-conditional macro interactions that a scenario-specific "satellite" model cannot.</p></div>
+        <p class="fig-cap" style="margin-top:14px">Draft framing — swap in your paper's actual abstract here.</p>
+      </div>
+
+      <div class="paper-block">
+        <span class="eyebrow">The problem</span>
+        <div class="prose"><p>Stress testing asks one model to behave sensibly under economic conditions it rarely saw in training. The common workaround — fit a static borrower model, then bolt on a macro overlay — keeps the two concerns tangled and makes the result hard to interrogate. You get a loss number, but not a faithful account of <b>why</b> it moved, or <b>who</b> moved it.</p></div>
+      </div>
+
+      <div class="paper-block">
+        <span class="eyebrow">Method</span>
+        <div class="diagram">
+          <svg viewBox="0 0 880 470" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="PRAGMA architecture: a frozen transformer encoder turns customer histories into embeddings; FiLM layers, driven by a macro scenario, modulate those embeddings; a risk head outputs loss under the scenario; and a Jacobian tier attributes the loss to individual customers.">
+            <defs>
+              <marker id="ah" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#8C968F"/></marker>
+              <marker id="ahb" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#C6A15E"/></marker>
+            </defs>
+            <line x1="234" y1="89" x2="298" y2="89" stroke="#8C968F" stroke-width="1.5" marker-end="url(#ah)"/>
+            <line x1="234" y1="243" x2="298" y2="243" stroke="#8C968F" stroke-width="1.5" marker-end="url(#ah)"/>
+            <path d="M530 89 C572 89 576 140 598 152" fill="none" stroke="#8C968F" stroke-width="1.5" marker-end="url(#ah)"/>
+            <path d="M530 243 C572 243 576 192 598 180" fill="none" stroke="#8C968F" stroke-width="1.5" marker-end="url(#ah)"/>
+            <line x1="725" y1="204" x2="725" y2="248" stroke="#8C968F" stroke-width="1.5" marker-end="url(#ah)"/>
+            <line x1="725" y1="316" x2="725" y2="358" stroke="#C6A15E" stroke-width="1.5" marker-end="url(#ahb)"/>
+            <text x="562" y="116" font-family="IBM Plex Mono, monospace" font-size="12" fill="#6CA0A6">z</text>
+            <text x="548" y="214" font-family="IBM Plex Mono, monospace" font-size="12" fill="#6CA0A6">γ, β</text>
+            <rect x="24" y="56" width="210" height="66" rx="12" fill="#16221F" stroke="rgba(233,230,222,.16)"/>
+            <text x="129" y="85" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="15" fill="#E9E6DE">Customer history</text>
+            <text x="129" y="104" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" fill="#8C968F">event sequence</text>
+            <rect x="24" y="210" width="210" height="66" rx="12" fill="#16221F" stroke="rgba(233,230,222,.16)"/>
+            <text x="129" y="239" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="15" fill="#E9E6DE">Macro scenario</text>
+            <text x="129" y="258" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" fill="#6CA0A6">FRED series</text>
+            <rect x="300" y="56" width="230" height="66" rx="12" fill="#16221F" stroke="rgba(233,230,222,.16)"/>
+            <text x="415" y="85" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="15" fill="#E9E6DE">Transformer encoder</text>
+            <text x="415" y="104" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" fill="#6CA0A6">frozen · weights locked</text>
+            <rect x="300" y="210" width="230" height="66" rx="12" fill="#16221F" stroke="rgba(233,230,222,.16)"/>
+            <text x="415" y="239" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="15" fill="#E9E6DE">FiLM generator</text>
+            <text x="415" y="258" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" fill="#6CA0A6">scenario → γ, β</text>
+            <rect x="600" y="120" width="250" height="84" rx="12" fill="#16221F" stroke="rgba(233,230,222,.16)"/>
+            <text x="725" y="156" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="15" fill="#E9E6DE">FiLM modulation</text>
+            <text x="725" y="178" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#6CA0A6">FiLM(z) = γ ⊙ z + β</text>
+            <rect x="600" y="250" width="250" height="66" rx="12" fill="#16221F" stroke="rgba(233,230,222,.16)"/>
+            <text x="725" y="279" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="15" fill="#E9E6DE">Risk head</text>
+            <text x="725" y="298" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" fill="#8C968F">PD / loss under scenario</text>
+            <rect x="560" y="360" width="300" height="74" rx="12" fill="rgba(198,161,94,.06)" stroke="#C6A15E"/>
+            <text x="710" y="389" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="15" fill="#C6A15E">Jacobian attribution</text>
+            <text x="710" y="410" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" fill="#E9E6DE">∂(loss) / ∂(macro) · per-customer drivers</text>
+          </svg>
+          <p class="fig-cap"><b>Figure 1.</b> The encoder learns customer representations once and is frozen; FiLM steers those representations with the macro scenario; the risk head reads loss under that scenario; and the Jacobian tier attributes the loss back to individual customers through the conditioning channel.</p>
+        </div>
+        <div class="prose" style="margin-top:24px"><p>The key move is to separate <b>representation</b> from <b>conditioning</b>. A transformer learns customer dynamics once and is frozen; FiLM then applies a feature-wise affine transform — a scale and a shift produced from the macro scenario — to those fixed embeddings. One model spans every CCAR path, and because the macro signal enters through a small differentiable channel, gradients of the loss with respect to the macro inputs give a principled, per-customer attribution.</p></div>
+      </div>
+
+      <div class="paper-block">
+        <span class="eyebrow">Contributions</span>
+        <ol class="contribs">
+          <li><b>Representation / conditioning split.</b> A frozen encoder plus FiLM conditioning, so scenarios are handled without retraining a separate model for each.</li>
+          <li><b>One model across scenarios.</b> A single network evaluated over CCAR paths, rather than a family of disjoint, hard-to-reconcile models.</li>
+          <li><b>Jacobian attribution tier.</b> Per-customer loss-driver attribution made computable from the conditioning channel — turning "who drives this loss" from a black box into a gradient.</li>
+          <li><b>Reproducible evidence build.</b> An open pipeline on Freddie Mac + FRED, with an explicit satellite baseline and logit-space diagnostics to test the claims honestly.</li>
+        </ol>
+      </div>
+
+      <div class="paper-block">
+        <span class="eyebrow">Evidence build</span>
+        <div class="pipeline">
+          <div class="step"><div class="sn">01</div><div><h4>Data</h4><p>Freddie Mac single-family loan-performance records parsed into customer event sequences, with <code>FRED</code> macro series aligned to each observation window.</p></div></div>
+          <div class="step"><div class="sn">02</div><div><h4>Pretraining</h4><p>A transformer encoder trained with masked event prediction to learn customer representations, independent of any scenario.</p></div></div>
+          <div class="step"><div class="sn">03</div><div><h4>Conditioning</h4><p>The encoder is frozen; FiLM layers are fine-tuned to modulate its embeddings from the macro scenario.</p></div></div>
+          <div class="step"><div class="sn">04</div><div><h4>Baseline</h4><p>A "satellite" model that consumes macro features directly — the comparison PRAGMA has to beat to justify itself.</p></div></div>
+          <div class="step"><div class="sn">05</div><div><h4>Stress evaluation</h4><p>Risk estimated across scenario paths, with heterogeneity recovery judged in <code>logit</code> space rather than probability space, where the signal is cleaner.</p></div></div>
+          <div class="step"><div class="sn">06</div><div><h4>Attribution</h4><p>Jacobian of loss with respect to the macro inputs, yielding per-customer driver analysis under each scenario.</p></div></div>
+        </div>
+      </div>
+
+      <div class="paper-block">
+        <span class="eyebrow">Status</span>
+        <div class="prose"><p>The architecture and pipeline are implemented; current work is the Tier-2 evidence build on Freddie Mac and getting the diagnostics right — including a subtlety where class-rebalancing pushed predicted probabilities into the wrong regime, and where heterogeneity is better read in logit space. <b>Baseline comparisons and the attribution tier are the next milestones.</b></p></div>
+      </div>
+
+      <div class="paper-block" id="cite">
+        <span class="eyebrow">Cite</span>
+        <div class="cite">
+          <div class="cite-head"><span>BibTeX</span><button class="cite-copy" id="cite-copy">Copy</button></div>
+          <pre id="cite-text">@techreport{nithish2026pragma,
+  title  = {PRAGMA: Macro-Conditional Credit Risk with
+            FiLM-Conditioned Frozen Transformers},
+  author = {Nithish},
+  year   = {2026},
+  note   = {Working paper}
+}</pre>
+        </div>
+      </div>
+
+      <div class="back-link"><a data-nav="research">← Back to research</a></div>
+    </div>
+  </section>
+</section>
+
+</main>
+
+<!-- ================= SHARED FOOTER / CONTACT ================= -->
+<footer class="site-footer" id="site-footer">
+  <div class="wrap">
+    <h2>Let's build something that <em>holds up under stress.</em></h2>
+    <p class="lede">Open to ML-for-finance roles in Singapore &amp; the Gulf, research collaborations, and good problems generally. Email's the fastest way to reach me.</p>
+    <div class="contact-actions">
+      <a class="btn btn-primary" data-link="email" href="#">Email me <span class="arr">→</span></a>
+      <a class="btn btn-ghost" data-link="linkedin" href="#">LinkedIn <span class="arr">↗</span></a>
+      <a class="btn btn-ghost" data-link="ghProfile" href="#">GitHub <span class="arr">↗</span></a>
+      <a class="btn btn-ghost" data-link="resume" href="#">Résumé <span class="arr">↗</span></a>
+    </div>
+    <div class="foot-bar">
+      <span class="seal">साधना</span>
+      <span class="fnote">Designed &amp; built from scratch · <span id="year"></span></span>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ============================================================
+   ⚙️  EDIT ME — the only block you need to touch.
+   Fill these in, then host the file. Anything left as "#"
+   simply won't link anywhere yet (and shows no broken link).
+   ============================================================ */
+const CONFIG = {
+  githubUsername: "your-github-username",   // ← your GitHub handle, e.g. "nithishk"
+  email:          "you@example.com",        // ← your email
+  linkedin:       "https://www.linkedin.com/in/your-handle/",
+  resume:         "#",                      // ← link to your résumé PDF
+  links: {
+    pragmaPaper: "#",   // PRAGMA paper (PDF)
+    pragmaCode:  "#",   // PRAGMA / FiLM code repo
+    scaffold:    "#",   // FiLM credit scaffold repo
+    sadhana:     "#",   // Sādhanā live app / repo
+    widget:      "#",   // interactive stress widget
+    lendingclub: "#"    // LendingClub study repo
+  }
+};
+/* ====================== end edit block ====================== */
+
+// --- wire links from CONFIG (single source of truth) ---
+(function applyConfig(){
+  const ghUrl = (CONFIG.githubUsername && CONFIG.githubUsername !== "your-github-username")
+    ? "https://github.com/" + CONFIG.githubUsername : "#";
+  const map = {
+    email:     (CONFIG.email && CONFIG.email !== "you@example.com") ? "mailto:" + CONFIG.email : "#",
+    linkedin:  CONFIG.linkedin, resume: CONFIG.resume,
+    ghProfile: ghUrl,
+    pragmaPaper: CONFIG.links.pragmaPaper, pragmaCode: CONFIG.links.pragmaCode, scaffold: CONFIG.links.scaffold,
+    sadhana: CONFIG.links.sadhana, widget: CONFIG.links.widget, lendingclub: CONFIG.links.lendingclub
+  };
+  document.querySelectorAll("[data-link]").forEach(a=>{
+    const url = map[a.getAttribute("data-link")];
+    if(url && url !== "#"){ a.href = url; if(url.startsWith("http")){ a.target="_blank"; a.rel="noopener"; } }
+  });
+  document.getElementById("year").textContent = new Date().getFullYear();
+})();
+
+// --- routing (sandbox-safe: driven by JS clicks, never by anchor defaults) ---
+const PAGES = ["home","research","projects","pragma"];
+const TITLES = { home:"Nithish — Applied ML Scientist", research:"Research — Nithish", projects:"Projects — Nithish", pragma:"PRAGMA — Nithish" };
+let ghLoaded = false;
+
+function show(id){
+  if(!PAGES.includes(id)) id = "home";
+  document.querySelectorAll(".page").forEach(p=> p.classList.toggle("active", p.dataset.page === id));
+  document.querySelectorAll("[data-nav]").forEach(a=> a.classList.toggle("on", a.dataset.nav === id));
+  document.title = TITLES[id];
+  window.scrollTo(0,0);
+  closeMenu();
+  try{ history.replaceState(null, "", "#"+id); }catch(e){}   // nice URLs when hosted; harmless if blocked
+  if(id === "projects" && !ghLoaded){ ghLoaded = true; loadGitHub(); }
+}
+
+// intercept internal navigation so it never tries to navigate the frame
+document.addEventListener("click", function(e){
+  const navEl = e.target.closest("[data-nav]");
+  if(navEl){ e.preventDefault(); show(navEl.getAttribute("data-nav")); return; }
+  const empty = e.target.closest('a[href="#"]');   // unfilled placeholder links: don't navigate
+  if(empty){ e.preventDefault(); }
+});
+
+// best-effort deep-link + back/forward when hosted on a real domain
+function initialPage(){ try{ return location.hash.replace("#",""); }catch(e){ return ""; } }
+window.addEventListener("popstate", ()=> show(initialPage() || "home"));
+
+// --- nav scrolled state ---
+const nav = document.getElementById("nav");
+const onScroll = ()=> nav.classList.toggle("scrolled", window.scrollY > 40);
+window.addEventListener("scroll", onScroll, {passive:true});
+
+// --- mobile menu ---
+const burger = document.getElementById("burger");
+function openMenu(){ document.body.classList.add("menu-open"); burger.setAttribute("aria-expanded","true"); }
+function closeMenu(){ document.body.classList.remove("menu-open"); burger.setAttribute("aria-expanded","false"); }
+burger.addEventListener("click", ()=> document.body.classList.contains("menu-open") ? closeMenu() : openMenu());
+document.addEventListener("keydown", e=>{ if(e.key === "Escape") closeMenu(); });
+
+// --- contact buttons scroll to footer ---
+function toContact(e){ if(e) e.preventDefault(); closeMenu(); document.getElementById("site-footer").scrollIntoView({behavior:"smooth"}); }
+document.getElementById("contact-btn").addEventListener("click", toContact);
+document.getElementById("contact-btn-m").addEventListener("click", toContact);
+
+// --- PRAGMA: cite jump + copy ---
+document.getElementById("cite-jump").addEventListener("click", function(e){ e.preventDefault(); document.getElementById("cite").scrollIntoView({behavior:"smooth"}); });
+(function(){
+  const btn = document.getElementById("cite-copy");
+  if(!btn) return;
+  btn.addEventListener("click", function(){
+    const txt = document.getElementById("cite-text").innerText;
+    const done = ()=>{ btn.textContent="Copied"; setTimeout(()=>btn.textContent="Copy",1500); };
+    try{ navigator.clipboard.writeText(txt).then(done).catch(()=>{ const r=document.createRange(); r.selectNode(document.getElementById("cite-text")); const s=getSelection(); s.removeAllRanges(); s.addRange(r); done(); }); }
+    catch(e){ done(); }
+  });
+})();
+
+// ================= GitHub (live) =================
+const LANG = {"Python":"#3572A5","Jupyter Notebook":"#DA5B0B","JavaScript":"#F1E05A","TypeScript":"#3178C6","HTML":"#E34C26","CSS":"#563D7C","R":"#198CE7","SQL":"#E38C00","PLpgSQL":"#336790","Shell":"#89E051","Java":"#B07219","C++":"#F34B7D","Go":"#00ADD8","Rust":"#DEA584","TeX":"#3D6117","SAS":"#B34936","MATLAB":"#E16737","Scala":"#C22D40"};
+const ICON_REPO = '<svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor"><path d="M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 0 1-.75.75H4.5a1 1 0 0 0 0 2h8.75a.75.75 0 0 1 0 1.5H4.5A2.5 2.5 0 0 1 2 15.5Zm10.5-1h-8a1 1 0 0 0-1 1v9.05c.314-.064.64-.1.972-.1H12.5Z"/></svg>';
+const ICON_STAR = '<svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.75.75 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Z"/></svg>';
+
+function timeAgo(d){ const s=(Date.now()-new Date(d))/1000, day=86400;
+  if(s<day) return "today"; if(s<2*day) return "yesterday";
+  if(s<30*day) return Math.floor(s/day)+"d ago";
+  if(s<365*day) return Math.floor(s/(30*day))+"mo ago";
+  return Math.floor(s/(365*day))+"y ago"; }
+function esc(t){ const d=document.createElement("div"); d.textContent=t||""; return d.innerHTML; }
+function emptyState(h){ return '<div class="gh-empty">'+h+'</div>'; }
+
+async function loadGitHub(){
+  const grid = document.getElementById("repo-grid");
+  const statsEl = document.getElementById("gh-stats");
+  const u = CONFIG.githubUsername;
+  if(!u || u === "your-github-username"){
+    grid.innerHTML = emptyState('Set <code>githubUsername</code> in the CONFIG block near the bottom of this file, and your live repos appear here automatically.');
+    return;
+  }
+  try{
+    const [pRes,rRes] = await Promise.all([
+      fetch("https://api.github.com/users/"+u),
+      fetch("https://api.github.com/users/"+u+"/repos?per_page=100&sort=updated")
+    ]);
+    if(!pRes.ok || !rRes.ok) throw 0;
+    const profile = await pRes.json();
+    const repos = await rRes.json();
+    statsEl.innerHTML =
+      '<div class="gh-stat"><div class="n">'+(profile.public_repos ?? "—")+'</div><div class="l">Repositories</div></div>'+
+      '<div class="gh-stat"><div class="n">'+(profile.followers ?? "—")+'</div><div class="l">Followers</div></div>';
+    const top = repos.filter(r=>!r.fork && !r.archived)
+      .sort((a,b)=> (b.stargazers_count-a.stargazers_count) || (new Date(b.updated_at)-new Date(a.updated_at)))
+      .slice(0,6);
+    if(!top.length){ grid.innerHTML = emptyState("No public repositories to show yet."); return; }
+    grid.innerHTML = top.map(r=>{
+      const col = LANG[r.language] || "#8C968F";
+      const lang = r.language ? '<span class="it"><span class="dot" style="background:'+col+'"></span>'+esc(r.language)+'</span>' : "";
+      const stars = r.stargazers_count>0 ? '<span class="it">'+ICON_STAR+' '+r.stargazers_count+'</span>' : "";
+      return '<a class="repo" href="'+r.html_url+'" target="_blank" rel="noopener">'+
+        '<div class="rname">'+ICON_REPO+esc(r.name)+'</div>'+
+        '<div class="rdesc">'+(r.description?esc(r.description):"—")+'</div>'+
+        '<div class="rmeta">'+lang+stars+'<span class="it">updated '+timeAgo(r.updated_at)+'</span></div></a>';
+    }).join("");
+  }catch(e){
+    grid.innerHTML = emptyState("Couldn't reach GitHub just now — usually the API rate limit or a mistyped username. Your repos will load here once it clears.");
+  }
+}
+
+// init
+onScroll();
+show(initialPage() || "home");
+</script>
+</body>
+</html>
